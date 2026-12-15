@@ -395,6 +395,7 @@ export default function App() {
             onQuickExpense={saveQuickExpense}
             onCategoryExpense={saveExpense}
             onRemoveCategory={removeCategory}
+            onRemoveEntry={removeEntry}
           />
         );
     }

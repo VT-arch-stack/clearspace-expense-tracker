@@ -5,10 +5,11 @@ const ITEMS = [
   ['entries', '▤', 'Activity'],
   ['categories', '+', 'Categories'],
   ['more', '•••', 'More'],
+  ['report', '⇧', 'Export'],
 ];
 
 export default function BottomNav({ view, onChange, floatingQuickExpenseOpen, onToggleFloatingQuickExpense, onCloseFloatingQuickExpense, onSaveQuickExpense }) {
-  const selected = ['salary', 'data', 'auth', 'report'].includes(view) ? 'more' : view;
+  const selected = ['salary', 'data', 'auth'].includes(view) ? 'more' : view;
   return (
     <nav className="bottom-nav" aria-label="Main navigation">
       {ITEMS.map(([id, icon, label]) => id === 'categories' ? (

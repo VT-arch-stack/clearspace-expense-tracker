@@ -96,7 +96,7 @@ function BudgetPanel({ ledger, stats, onManage }) {
   );
 }
 
-function CategoryActivityGroup({ category, ledger, month, entries, expanded, onToggle, onSave, onRemove }) {
+function CategoryActivityGroup({ category, ledger, month, entries, expanded, onToggle, onSave, onRemove, onRemoveEntry }) {
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(todayISO());
   const stats = getStats(ledger, month);
@@ -134,6 +134,7 @@ function CategoryActivityGroup({ category, ledger, month, entries, expanded, onT
                   <span>{entry.note || category.name}</span>
                   <small>{formatDate(entry.date)}</small>
                   <strong>−{formatMoney(entry.amount)}</strong>
+                  <button className="subtle-remove category-transaction-remove" type="button" aria-label={`Remove ${entry.note || category.name} transaction`} onClick={() => onRemoveEntry(entry.id)}>Remove</button>
                 </article>
               ))}
             </div>
@@ -153,7 +154,7 @@ function CategoryActivityGroup({ category, ledger, month, entries, expanded, onT
   );
 }
 
-function RecentActivity({ ledger, month, onShowAll, onAdd, onCategoryExpense, onRemoveCategory }) {
+function RecentActivity({ ledger, month, onShowAll, onAdd, onCategoryExpense, onRemoveCategory, onRemoveEntry }) {
   const [selectedCategory, setSelectedCategory] = useState('');
   const entries = getStats(ledger, month).transactions;
   const categoryNames = new Set(ledger.categories.map((category) => category.name));
@@ -182,6 +183,7 @@ function RecentActivity({ ledger, month, onShowAll, onAdd, onCategoryExpense, on
           onToggle={() => setSelectedCategory((current) => current === category.name ? '' : category.name)}
           onSave={onCategoryExpense}
           onRemove={onRemoveCategory}
+          onRemoveEntry={onRemoveEntry}
         />
       ))}
       {otherEntries.length > 0 && (
@@ -193,6 +195,7 @@ function RecentActivity({ ledger, month, onShowAll, onAdd, onCategoryExpense, on
                 <span className={`recent-icon ${income ? 'recent-income' : ''}`} style={!income ? { '--category-color': categoryColor(ledger.categories, entry.category) } : undefined}>{income ? '↙' : [...(entry.note || '?')][0].toUpperCase()}</span>
                 <div className="recent-copy"><b>{entry.note || entry.category}</b><small>{formatDate(entry.date)} · {income ? entry.category : 'Quick expense'}</small></div>
                 <strong className={income ? 'text-mint' : ''}>{income ? '+' : '−'}{formatMoney(entry.amount)}</strong>
+                <button className="subtle-remove recent-entry-remove" type="button" aria-label={`Remove ${entry.note || entry.category} transaction`} onClick={() => onRemoveEntry(entry.id)}>Remove</button>
               </article>
             );
           })}
@@ -220,7 +223,7 @@ function QuickActions({ onAdd, onManage, onSalary, onReport }) {
   );
 }
 
-export default function Dashboard({ ledger, month, onMonthChange, onManage, onAdd, onEntries, onSalary, onReport, quickExpenseOpen, onToggleQuickExpense, onQuickExpense, onCategoryExpense, onRemoveCategory }) {
+export default function Dashboard({ ledger, month, onMonthChange, onManage, onAdd, onEntries, onSalary, onReport, quickExpenseOpen, onToggleQuickExpense, onQuickExpense, onCategoryExpense, onRemoveCategory, onRemoveEntry }) {
   const stats = getStats(ledger, month);
   const previous = getStats(ledger, shiftMonth(month, -1));
   const change = previous.spent ? Math.round((stats.spent - previous.spent) / previous.spent * 100) : null;
@@ -252,6 +255,7 @@ export default function Dashboard({ ledger, month, onMonthChange, onManage, onAd
           onAdd={onAdd}
           onCategoryExpense={onCategoryExpense}
           onRemoveCategory={onRemoveCategory}
+          onRemoveEntry={onRemoveEntry}
         />
         <QuickActions onAdd={onAdd} onManage={onManage} onSalary={onSalary} onReport={onReport} />
       </div>
