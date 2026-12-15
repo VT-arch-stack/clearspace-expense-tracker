@@ -158,13 +158,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function openQuickExpense() {
-    setFloatingQuickExpenseOpen(false);
-    setView('home');
-    setQuickExpenseOpen(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
   function toggleQuickExpense() {
     setQuickExpenseOpen((open) => !open);
   }
@@ -450,7 +443,6 @@ export default function App() {
         <BottomNav
           view={view}
           onChange={navigate}
-          onQuickExpense={openQuickExpense}
           floatingQuickExpenseOpen={floatingQuickExpenseOpen}
           onToggleFloatingQuickExpense={toggleFloatingQuickExpense}
           onCloseFloatingQuickExpense={closeFloatingQuickExpense}

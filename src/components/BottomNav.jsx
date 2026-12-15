@@ -3,18 +3,17 @@ import QuickExpenseForm from './QuickExpenseForm.jsx';
 const ITEMS = [
   ['home', '⌂', 'Home'],
   ['entries', '▤', 'Activity'],
-  ['quickExpense', '+', 'Add'],
+  ['categories', '+', 'Categories'],
   ['more', '•••', 'More'],
 ];
 
-export default function BottomNav({ view, onChange, onQuickExpense, floatingQuickExpenseOpen, onToggleFloatingQuickExpense, onCloseFloatingQuickExpense, onSaveQuickExpense }) {
-  const selected = ['salary', 'categories', 'data', 'auth', 'report'].includes(view) ? 'more' : view;
+export default function BottomNav({ view, onChange, floatingQuickExpenseOpen, onToggleFloatingQuickExpense, onCloseFloatingQuickExpense, onSaveQuickExpense }) {
+  const selected = ['salary', 'data', 'auth', 'report'].includes(view) ? 'more' : view;
   return (
     <nav className="bottom-nav" aria-label="Main navigation">
-      {ITEMS.map(([id, icon, label]) => id === 'quickExpense' ? (
-        <button key={id} className="nav-add" aria-label="Quick expense" onClick={onQuickExpense}>
+      {ITEMS.map(([id, icon, label]) => id === 'categories' ? (
+        <button key={id} className={`nav-add ${selected === id ? 'selected' : ''}`} aria-label="Categories and budgets" aria-current={selected === id ? 'page' : undefined} onClick={() => onChange(id)}>
           <span className="nav-icon" aria-hidden="true">{icon}</span>
-          <span className="nav-label">{label}</span>
         </button>
       ) : (
         <button
