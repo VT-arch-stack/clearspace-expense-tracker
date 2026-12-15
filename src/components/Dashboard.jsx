@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import SectionHeading from './SectionHeading.jsx';
 import {
   categoryColor,
@@ -7,6 +8,7 @@ import {
   getStats,
   plannedBudget,
   shiftMonth,
+  todayISO,
 } from '../utils/ledger.js';
 
 function MetricCard({ title, value, note, icon, tone, trend }) {
@@ -136,7 +138,104 @@ function QuickActions({ onAdd, onManage, onSalary, onReport }) {
   );
 }
 
-export default function Dashboard({ ledger, month, onMonthChange, onManage, onAdd, onEntries, onSalary, onReport }) {
+function DailySpending({ ledger, month, onSave, onManage }) {
+  const categories = ledger.categories;
+  const stats = getStats(ledger, month);
+  const [category, setCategory] = useState('');
+  const [amount, setAmount] = useState('');
+  const [note, setNote] = useState('');
+  const selectedCategory = categories.some((item) => item.name === category)
+    ? category
+    : categories[0]?.name || '';
+
+  function submit(event) {
+    event.preventDefault();
+    if (onSave({ amount, category: selectedCategory, note })) {
+      setAmount('');
+      setNote('');
+    }
+  }
+
+  return (
+    <section className="dashboard-panel daily-spending-panel">
+      <div className="panel-heading">
+        <div><h2>Daily category spend</h2><p>Log today’s spend and see what remains in each monthly budget.</p></div>
+      </div>
+      {categories.length ? (
+        <>
+          <form className="daily-spend-form" onSubmit={submit}>
+            <label className="field-label">Category
+              <select value={selectedCategory} onChange={(event) => setCategory(event.target.value)}>
+                {categories.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
+              </select>
+            </label>
+            <label className="field-label">Amount today
+              <span className="currency-input"><span>₹</span><input aria-label="Daily spend amount" type="number" min="1" step="1" inputMode="numeric" placeholder="0" value={amount} onChange={(event) => setAmount(event.target.value)} required /></span>
+            </label>
+            <label className="field-label daily-spend-note">Note <span className="optional">(optional)</span>
+              <input maxLength="100" placeholder="e.g. Taxi fare" value={note} onChange={(event) => setNote(event.target.value)} />
+            </label>
+            <button className="primary-button" type="submit">Add today’s spend <span>+</span></button>
+          </form>
+          <div className="daily-budget-list">
+            {categories.filter((item) => item.budget > 0).map((item) => {
+              const remaining = item.budget - (stats.byCategory[item.name] || 0);
+              const spent = stats.byCategory[item.name] || 0;
+              const progress = Math.min(spent / item.budget * 100, 100);
+              return (
+                <div className="daily-budget-row" key={item.name}>
+                  <span className="panel-category-dot" style={{ background: categoryColor(categories, item.name) }} />
+                  <b>{item.name}</b>
+                  <span className={remaining < 0 ? 'text-danger' : 'text-blue'}>{formatMoney(remaining)} left</span>
+                  <div className="progress-track"><div style={{ width: `${progress}%`, background: categoryColor(categories, item.name) }} /></div>
+                </div>
+              );
+            })}
+            {!categories.some((item) => item.budget > 0) && <p className="daily-budget-empty">Set a monthly limit in Budgets to see what remains here.</p>}
+          </div>
+        </>
+      ) : (
+        <div className="panel-empty">Create a category first, then log daily spending against it.</div>
+      )}
+      {!categories.length && <button className="panel-footer-action" onClick={onManage}>Create a category <span>→</span></button>}
+    </section>
+  );
+}
+
+function UnexpectedExpenseForm({ onSave, onClose }) {
+  const [amount, setAmount] = useState('');
+  const [note, setNote] = useState('');
+
+  function submit(event) {
+    event.preventDefault();
+    if (onSave({ amount, note })) {
+      setAmount('');
+      setNote('');
+      onClose();
+    }
+  }
+
+  return (
+    <form className="dashboard-panel quick-expense-form" onSubmit={submit}>
+      <div className="panel-heading">
+        <div><h2>Unexpected expense</h2><p>Quickly deduct an uncategorized spend from your available balance.</p></div>
+        <button className="panel-link" type="button" onClick={onClose}>Cancel</button>
+      </div>
+      <div className="quick-expense-fields">
+        <label className="field-label">Amount
+          <span className="currency-input"><span>₹</span><input aria-label="Unexpected expense amount" type="number" min="1" step="1" inputMode="numeric" placeholder="0" value={amount} onChange={(event) => setAmount(event.target.value)} required autoFocus /></span>
+        </label>
+        <label className="field-label">Note <span className="optional">(optional)</span>
+          <input maxLength="100" placeholder="e.g. Coffee" value={note} onChange={(event) => setNote(event.target.value)} />
+        </label>
+        <button className="primary-button" type="submit">Deduct from balance <span>→</span></button>
+      </div>
+    </form>
+  );
+}
+
+export default function Dashboard({ ledger, month, onMonthChange, onManage, onAdd, onEntries, onSalary, onReport, onDailySpend, onUnexpectedExpense }) {
+  const [quickExpenseOpen, setQuickExpenseOpen] = useState(false);
   const stats = getStats(ledger, month);
   const previous = getStats(ledger, shiftMonth(month, -1));
   const change = previous.spent ? Math.round((stats.spent - previous.spent) / previous.spent * 100) : null;
@@ -144,13 +243,21 @@ export default function Dashboard({ ledger, month, onMonthChange, onManage, onAd
   const used = planned ? Math.round(stats.spent / planned * 100) : 0;
   return (
     <>
-      <SectionHeading title="Welcome back, friend ✨" month={month} onMonthChange={onMonthChange} eyebrow="HERE'S YOUR MONEY AT A GLANCE" />
+      <SectionHeading
+        title="Welcome back, friend ✨"
+        month={month}
+        onMonthChange={onMonthChange}
+        eyebrow="HERE'S YOUR MONEY AT A GLANCE"
+        action={<button className="quick-expense-toggle" onClick={() => setQuickExpenseOpen((open) => !open)} aria-expanded={quickExpenseOpen}>{quickExpenseOpen ? '× Cancel' : '+ Quick expense'}</button>}
+      />
+      {quickExpenseOpen && <UnexpectedExpenseForm onSave={onUnexpectedExpense} onClose={() => setQuickExpenseOpen(false)} />}
       <div className="metric-grid">
         <MetricCard title="Available balance" value={formatMoney(stats.left)} note="after expenses" icon="◈" tone="blue" />
         <MetricCard title="Income this month" value={formatMoney(stats.income)} note="monthly total" icon="↙" tone="green" />
         <MetricCard title="Expenses this month" value={formatMoney(stats.spent)} note={change === null ? 'just getting started' : 'vs last month'} trend={change === null ? '' : `${change > 0 ? '↑' : '↓'} ${Math.abs(change)}%`} icon="↗" tone="violet" />
         <MetricCard title="Budget used" value={`${planned ? used : 0}%`} note={planned ? `${formatMoney(Math.max(0, planned - stats.spent))} still available` : 'set a monthly limit'} icon="◉" tone="orange" />
       </div>
+      <DailySpending ledger={ledger} month={month} onSave={onDailySpend} onManage={onManage} />
       <div className="dashboard-grid">
         <ExpenseChart ledger={ledger} month={month} stats={stats} />
         <BudgetPanel ledger={ledger} stats={stats} onManage={onManage} />

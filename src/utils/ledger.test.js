@@ -1,6 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyLedger, getStats, importLedgerText, loadLedger } from './ledger.js';
+import { categoryBudgetRemaining, emptyLedger, getStats, importLedgerText, loadLedger } from './ledger.js';
+
+test('category budget remaining decreases with expenses in the selected month only', () => {
+  const ledger = {
+    salary: 0,
+    categories: [{ name: 'Travel', budget: 1600 }],
+    transactions: [
+      { id: 'travel-today', type: 'expense', amount: 20, category: 'Travel', date: '2026-12-15', note: '' },
+      { id: 'travel-other-month', type: 'expense', amount: 50, category: 'Travel', date: '2026-11-15', note: '' },
+    ],
+  };
+
+  assert.equal(categoryBudgetRemaining(ledger, 'Travel', '2026-12'), 1580);
+});
+
+test('unexpected expenses without a user-selected category reduce available balance', () => {
+  const ledger = {
+    salary: 1000,
+    categories: [],
+    transactions: [{ id: 'unexpected', type: 'expense', amount: 30, category: 'Unexpected', date: '2026-12-15', note: 'Coffee' }],
+  };
+
+  assert.equal(getStats(ledger, '2026-12').left, 970);
+});
 
 test('a recurring-marked January entry stays in January and is not copied into February', () => {
   const ledger = {

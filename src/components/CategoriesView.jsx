@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import SectionHeading from './SectionHeading.jsx';
-import { CATEGORY_COLORS, formatMoney, getStats, plannedBudget } from '../utils/ledger.js';
+import { CATEGORY_COLORS, categoryBudgetRemaining, formatMoney, getStats, plannedBudget } from '../utils/ledger.js';
 
 export default function CategoriesView({ ledger, month, onMonthChange, onAdd, onBudgetChange, onRemove }) {
   const [name, setName] = useState('');
@@ -40,6 +40,7 @@ export default function CategoriesView({ ledger, month, onMonthChange, onAdd, on
           <div className="manage-list">
             {ledger.categories.map((category, index) => {
               const spent = stats.byCategory[category.name] || 0;
+              const remaining = categoryBudgetRemaining(ledger, category.name, month);
               const progress = category.budget ? Math.min((spent / category.budget) * 100, 100) : 0;
               return (
                 <article className="manage-category" key={category.name}>
@@ -54,7 +55,7 @@ export default function CategoriesView({ ledger, month, onMonthChange, onAdd, on
                   {category.budget > 0 && (
                     <>
                       <div className="progress-track"><div style={{ width: `${progress}%`, background: spent > category.budget ? 'var(--coral)' : CATEGORY_COLORS[index % CATEGORY_COLORS.length] }} /></div>
-                      <small className={`budget-status ${spent > category.budget ? 'text-danger' : ''}`}>{spent > category.budget ? `${formatMoney(spent - category.budget)} over limit` : `${formatMoney(category.budget - spent)} remaining`}</small>
+                      <small className={`budget-status ${remaining < 0 ? 'text-danger' : ''}`}>{remaining < 0 ? `${formatMoney(Math.abs(remaining))} over limit` : `${formatMoney(remaining)} remaining`}</small>
                     </>
                   )}
                 </article>

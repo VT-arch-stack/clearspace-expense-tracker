@@ -219,6 +219,48 @@ export default function App() {
     showToast(`Saved ${formatMoneyShort(value)} for ${category}.`);
   }
 
+  function saveDailySpend({ amount, category, note }) {
+    const value = Math.round(Number(amount));
+    const date = todayISO();
+    if (!(value > 0) || !Number.isFinite(value)) {
+      showToast('Enter an amount of at least ₹1.');
+      return false;
+    }
+    if (!category) {
+      showToast('Choose a category first.');
+      return false;
+    }
+    setLedger((current) => ({
+      ...current,
+      transactions: [
+        ...current.transactions,
+        { id: makeId(), type: 'expense', amount: value, category, date, note: note.trim() },
+      ],
+    }));
+    setMonth(date.slice(0, 7));
+    showToast(`Saved ${formatMoneyShort(value)} for ${category}.`);
+    return true;
+  }
+
+  function saveUnexpectedExpense({ amount, note }) {
+    const value = Math.round(Number(amount));
+    const date = todayISO();
+    if (!(value > 0) || !Number.isFinite(value)) {
+      showToast('Enter an amount of at least ₹1.');
+      return false;
+    }
+    setLedger((current) => ({
+      ...current,
+      transactions: [
+        ...current.transactions,
+        { id: makeId(), type: 'expense', amount: value, category: 'Unexpected', date, note: note.trim() },
+      ],
+    }));
+    setMonth(date.slice(0, 7));
+    showToast(`Deducted ${formatMoneyShort(value)} from your available balance.`);
+    return true;
+  }
+
   function addCategory(name, budget) {
     const cleanName = name.trim();
     const limit = Math.max(0, Math.round(Number(budget) || 0));
@@ -349,6 +391,8 @@ export default function App() {
             onEntries={() => navigate('entries')}
             onSalary={() => navigate('salary')}
             onReport={() => navigate('report')}
+            onDailySpend={saveDailySpend}
+            onUnexpectedExpense={saveUnexpectedExpense}
           />
         );
     }

@@ -112,6 +112,12 @@ export const categoryColor = (categories, name) => {
 export const plannedBudget = (ledger) =>
   ledger.categories.reduce((total, category) => total + category.budget, 0);
 
+export function categoryBudgetRemaining(ledger, categoryName, month) {
+  const category = ledger.categories.find((item) => item.name === categoryName);
+  if (!category?.budget) return null;
+  return category.budget - (getStats(ledger, month).byCategory[categoryName] || 0);
+}
+
 export function parseDate(value) {
   const text = String(value).trim();
   let year;
