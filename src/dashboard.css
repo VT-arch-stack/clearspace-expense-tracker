@@ -122,22 +122,28 @@ h2 { color: #1c2a43; font: 700 13px/1.4 'Manrope', sans-serif; letter-spacing: -
 .metric-spark i:nth-child(1) { --bar-height: 5px; }.metric-spark i:nth-child(2) { --bar-height: 8px; }.metric-spark i:nth-child(3) { --bar-height: 7px; }.metric-spark i:nth-child(4) { --bar-height: 12px; }.metric-spark i:nth-child(5) { --bar-height: 10px; }.metric-spark i:nth-child(6) { --bar-height: 17px; }
 .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, .8fr); gap: 14px; align-items: stretch; }
 .dashboard-panel { min-width: 0; padding: 17px 18px 14px; }
-.daily-spending-panel { display: flex; flex-direction: column; gap: 14px; }
-.daily-spend-form, .quick-expense-fields { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(130px, .75fr) minmax(150px, 1fr) auto; align-items: end; gap: 10px; }
-.daily-spend-form .field-label, .quick-expense-fields .field-label { gap: 6px; font-size: 9px; }
-.daily-spend-form .field-label input, .daily-spend-form .field-label select, .quick-expense-fields .field-label input { height: 36px; border-radius: 8px; font-size: 10px; }
-.daily-spend-form .currency-input, .quick-expense-fields .currency-input { height: 36px; padding: 0 9px; border-radius: 8px; }
-.daily-spend-form .primary-button, .quick-expense-fields .primary-button { min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 9px; white-space: nowrap; }
-.daily-budget-list { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid #edf0f6; }
-.daily-budget-row { display: grid; grid-template-columns: 8px minmax(70px, 1fr) auto; align-items: center; gap: 8px; color: #485975; font-size: 9px; }
-.daily-budget-row > b { font-weight: 600; }
-.daily-budget-row > span:nth-child(3) { font-weight: 700; }
-.daily-budget-row .progress-track { height: 4px; grid-column: 2 / 4; margin-top: -3px; background: #edf1f7; }
-.daily-budget-empty { color: #8290a4; font-size: 9px; }
 .quick-expense-form { display: flex; flex-direction: column; gap: 13px; border-color: #cfe0fb; background: #fafdff; }
-.quick-expense-fields { grid-template-columns: minmax(150px, .7fr) minmax(180px, 1fr) auto; }
-.daily-spending-panel .panel-empty { padding: 0; }
-.daily-spending-panel .panel-footer-action { margin-top: 0; padding-top: 10px; }
+.quick-expense-fields { display: grid; grid-template-columns: minmax(160px, .8fr) minmax(140px, .7fr) auto; align-items: end; gap: 10px; }
+.quick-expense-fields .field-label { gap: 6px; font-size: 9px; }
+.quick-expense-fields .field-label input { height: 36px; border-radius: 8px; font-size: 10px; }
+.quick-expense-fields .currency-input { height: 36px; padding: 0 9px; border-radius: 8px; }
+.quick-expense-fields .primary-button { min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 9px; white-space: nowrap; }
+.category-detail-panel { display: flex; flex-direction: column; gap: 12px; margin-top: 11px; padding: 12px; border: 1px solid #e1e8f2; border-radius: 9px; background: #fafcff; }
+.category-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.category-detail-heading > div { display: flex; align-items: center; gap: 9px; }
+.category-detail-heading h3 { color: #263650; font-size: 11px; }
+.category-detail-close { padding: 2px 0; border: 0; background: transparent; color: #75839a; font-size: 8px; cursor: pointer; }
+.category-detail-summary { display: flex; gap: 24px; }
+.category-detail-summary > div { display: flex; flex-direction: column; gap: 3px; }
+.category-detail-summary small { color: #8491a5; font-size: 8px; }
+.category-detail-summary b { color: #293a57; font-size: 11px; }
+.category-detail-form { display: grid; grid-template-columns: minmax(110px, .7fr) minmax(145px, .9fr) auto; align-items: end; gap: 9px; padding-top: 10px; border-top: 1px solid #edf0f6; }
+.category-detail-form .field-label { gap: 5px; font-size: 8px; }
+.category-detail-form .field-label input { height: 34px; border-radius: 8px; font-size: 9px; }
+.category-detail-form .currency-input { height: 34px; padding: 0 8px; border-radius: 8px; }
+.category-detail-form .primary-button { min-height: 34px; padding: 0 10px; border-radius: 8px; font-size: 8px; white-space: nowrap; }
+.recent-category-trigger { padding: 0; border: 0; background: transparent; color: #286fda; font-size: inherit; cursor: pointer; }
+.recent-category-trigger:hover { text-decoration: underline; }
 .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .panel-heading p { margin-top: 3px; color: #8290a4; font-size: 9px; }
 .panel-link { flex: 0 0 auto; padding: 4px 0; border: 0; background: transparent; color: #276bd1; font-size: 9px; font-weight: 600; cursor: pointer; }
@@ -343,8 +349,8 @@ h2 { color: #1c2a43; font: 700 13px/1.4 'Manrope', sans-serif; letter-spacing: -
   .section-heading-actions .month-picker { gap: 2px; padding: 2px; font-size: 8px; }
   .section-heading-actions .icon-button { width: 20px; height: 20px; }
   .quick-expense-toggle { min-height: 30px; padding: 0 8px; font-size: 8px; }
-  .daily-spend-form, .quick-expense-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .daily-spend-form .primary-button, .quick-expense-fields .primary-button { width: 100%; }
+  .quick-expense-fields, .category-detail-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick-expense-fields .primary-button, .category-detail-form .primary-button { width: 100%; }
   .chart-panel { min-height: 264px; }
   .chart-bars { height: 145px; }
   .chart-bar-space { height: 121px; }

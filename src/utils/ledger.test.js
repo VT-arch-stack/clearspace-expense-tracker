@@ -13,6 +13,8 @@ test('category budget remaining decreases with expenses in the selected month on
   };
 
   assert.equal(categoryBudgetRemaining(ledger, 'Travel', '2026-12'), 1580);
+  ledger.transactions.push({ id: 'travel-next-day', type: 'expense', amount: 20, category: 'Travel', date: '2026-12-16', note: '' });
+  assert.equal(categoryBudgetRemaining(ledger, 'Travel', '2026-12'), 1560);
 });
 
 test('unexpected expenses without a user-selected category reduce available balance', () => {

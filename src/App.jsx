@@ -24,6 +24,7 @@ const initialView = 'auth';
 export default function App() {
   const [ledger, setLedger] = useState(emptyLedger);
   const [view, setView] = useState(initialView);
+  const [quickExpenseOpen, setQuickExpenseOpen] = useState(false);
   const [month, setMonth] = useState(monthKey());
   const [lastUsed, setLastUsed] = useState({ category: '', date: '' });
   const [query, setQuery] = useState('');
@@ -155,6 +156,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function openQuickExpense() {
+    setView('home');
+    setQuickExpenseOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleQuickExpense() {
+    setQuickExpenseOpen((open) => !open);
+  }
+
   async function submitAuth({ mode, name, email, password }) {
     if (!supabase) {
       showToast('Account access is not ready yet. Your details were not saved.');
@@ -199,11 +210,11 @@ export default function App() {
     const value = Math.round(Number(amount));
     if (!(value > 0) || !Number.isFinite(value)) {
       showToast('Enter an amount of at least ₹1.');
-      return;
+      return false;
     }
     if (!category || !date) {
       showToast('Choose a category and date.');
-      return;
+      return false;
     }
     const next = {
       ...ledger,
@@ -217,47 +228,30 @@ export default function App() {
     setMonth(date.slice(0, 7));
     setView('home');
     showToast(`Saved ${formatMoneyShort(value)} for ${category}.`);
-  }
-
-  function saveDailySpend({ amount, category, note }) {
-    const value = Math.round(Number(amount));
-    const date = todayISO();
-    if (!(value > 0) || !Number.isFinite(value)) {
-      showToast('Enter an amount of at least ₹1.');
-      return false;
-    }
-    if (!category) {
-      showToast('Choose a category first.');
-      return false;
-    }
-    setLedger((current) => ({
-      ...current,
-      transactions: [
-        ...current.transactions,
-        { id: makeId(), type: 'expense', amount: value, category, date, note: note.trim() },
-      ],
-    }));
-    setMonth(date.slice(0, 7));
-    showToast(`Saved ${formatMoneyShort(value)} for ${category}.`);
     return true;
   }
 
-  function saveUnexpectedExpense({ amount, note }) {
+  function saveQuickExpense({ amount, name }) {
     const value = Math.round(Number(amount));
     const date = todayISO();
     if (!(value > 0) || !Number.isFinite(value)) {
       showToast('Enter an amount of at least ₹1.');
       return false;
     }
+    const cleanName = name.trim();
+    if (!cleanName) {
+      showToast('Enter a name for this expense.');
+      return false;
+    }
     setLedger((current) => ({
       ...current,
       transactions: [
         ...current.transactions,
-        { id: makeId(), type: 'expense', amount: value, category: 'Unexpected', date, note: note.trim() },
+        { id: makeId(), type: 'expense', amount: value, category: 'Unexpected', date, note: cleanName },
       ],
     }));
     setMonth(date.slice(0, 7));
-    showToast(`Deducted ${formatMoneyShort(value)} from your available balance.`);
+    showToast(`Deducted ${formatMoneyShort(value)} for ${cleanName} from your available balance.`);
     return true;
   }
 
@@ -285,13 +279,14 @@ export default function App() {
   }
 
   function removeCategory(name) {
-    if (!window.confirm(`Remove the ${name} category? Existing entries will remain in your activity.`)) return;
+    if (!window.confirm(`Remove the ${name} category? Existing entries will remain in your activity.`)) return false;
     setLedger((current) => ({
       ...current,
       categories: current.categories.filter((category) => category.name !== name),
       transactions: current.transactions,
     }));
     showToast(`${name} category removed.`);
+    return true;
   }
 
   function updateBudget(name, value) {
@@ -391,8 +386,11 @@ export default function App() {
             onEntries={() => navigate('entries')}
             onSalary={() => navigate('salary')}
             onReport={() => navigate('report')}
-            onDailySpend={saveDailySpend}
-            onUnexpectedExpense={saveUnexpectedExpense}
+            quickExpenseOpen={quickExpenseOpen}
+            onToggleQuickExpense={toggleQuickExpense}
+            onQuickExpense={saveQuickExpense}
+            onCategoryExpense={saveExpense}
+            onRemoveCategory={removeCategory}
           />
         );
     }
@@ -437,7 +435,7 @@ export default function App() {
           <footer className="page-footer"><span className="footer-sparkle">✧</span> Clearspace · Personal finances, made clearer <span>·</span> Your data stays yours</footer>
         </main>
       </div>
-      {session && <BottomNav view={view} onChange={navigate} />}
+      {session && <BottomNav view={view} onChange={navigate} onQuickExpense={openQuickExpense} />}
       <div className={`toast ${toast ? 'toast-visible' : ''}`} role="status" aria-live="polite">{toast}</div>
     </div>
   );
