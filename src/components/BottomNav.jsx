@@ -1,3 +1,5 @@
+import QuickExpenseForm from './QuickExpenseForm.jsx';
+
 const ITEMS = [
   ['home', '⌂', 'Home'],
   ['entries', '▤', 'Activity'],
@@ -5,7 +7,7 @@ const ITEMS = [
   ['more', '•••', 'More'],
 ];
 
-export default function BottomNav({ view, onChange, onQuickExpense }) {
+export default function BottomNav({ view, onChange, onQuickExpense, floatingQuickExpenseOpen, onToggleFloatingQuickExpense, onCloseFloatingQuickExpense, onSaveQuickExpense }) {
   const selected = ['salary', 'categories', 'data', 'auth', 'report'].includes(view) ? 'more' : view;
   return (
     <nav className="bottom-nav" aria-label="Main navigation">
@@ -26,8 +28,11 @@ export default function BottomNav({ view, onChange, onQuickExpense }) {
           <span className="nav-label">{label}</span>
         </button>
       ))}
-      <button className="nav-floating-add" aria-label="Add a quick expense" onClick={onQuickExpense}>
-        <span aria-hidden="true">+</span>
+      {floatingQuickExpenseOpen && (
+        <QuickExpenseForm className="nav-quick-expense-popover" onSave={onSaveQuickExpense} onClose={onCloseFloatingQuickExpense} />
+      )}
+      <button className="nav-floating-add" aria-label={floatingQuickExpenseOpen ? 'Close quick expense form' : 'Add a quick expense'} aria-expanded={floatingQuickExpenseOpen} onClick={onToggleFloatingQuickExpense}>
+        <span aria-hidden="true">{floatingQuickExpenseOpen ? '×' : '+'}</span>
       </button>
     </nav>
   );

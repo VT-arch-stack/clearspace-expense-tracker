@@ -324,7 +324,7 @@ h2 { color: #1c2a43; font: 700 13px/1.4 'Manrope', sans-serif; letter-spacing: -
   .top-signin { height: 31px; padding: 0 9px; }
   .main-content { width: calc(100% - 30px); padding: 20px 0 96px; }
   .page-content { gap: 13px; }
-  .bottom-nav { position: fixed; z-index: 9; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); left: 0; display: grid; width: min(calc(100% - 22px), 510px); height: 59px; padding: 3px; border: 1px solid #dce4ef; border-radius: 17px; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 26px rgba(29, 53, 89, .18); backdrop-filter: blur(18px); }
+  .bottom-nav { position: fixed; z-index: 9; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); left: 0; display: grid; width: min(calc(100% - 22px), 510px); height: 59px; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 3px; border: 1px solid #dce4ef; border-radius: 17px; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 26px rgba(29, 53, 89, .18); backdrop-filter: blur(18px); }
   .nav-item, .nav-add { height: 49px; color: #6d7b91; }
   .nav-item.selected { color: #1762c8; }
   .nav-icon { font-size: 17px; }
@@ -332,6 +332,10 @@ h2 { color: #1c2a43; font: 700 13px/1.4 'Manrope', sans-serif; letter-spacing: -
   .nav-add { width: 42px; height: 49px; border: 0; border-radius: 12px; background: transparent; box-shadow: none; color: #2167d4; font-size: 24px; }
   .nav-floating-add { position: absolute; right: calc(12.5% - 22px); bottom: calc(100% + 10px); display: grid; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 50%; background: #2167d4; box-shadow: 0 5px 15px rgba(36, 104, 210, .3); color: white; font-size: 27px; line-height: 1; cursor: pointer; }
   .nav-floating-add:hover { background: #1859bf; }
+  .nav-quick-expense-popover { position: absolute; z-index: 1; right: 0; bottom: calc(100% + 58px); width: min(340px, calc(100vw - 24px)); gap: 11px; padding: 14px; }
+  .nav-quick-expense-popover .panel-heading p { max-width: 230px; line-height: 1.5; }
+  .nav-quick-expense-popover .quick-expense-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .nav-quick-expense-popover .quick-expense-fields .primary-button { grid-column: 1 / -1; width: 100%; }
   .toast { bottom: 77px; }
   .auth-layout { min-height: 440px; grid-template-columns: 1fr; }
   .auth-promo { min-height: 195px; padding: 17px; }

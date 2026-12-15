@@ -25,6 +25,7 @@ export default function App() {
   const [ledger, setLedger] = useState(emptyLedger);
   const [view, setView] = useState(initialView);
   const [quickExpenseOpen, setQuickExpenseOpen] = useState(false);
+  const [floatingQuickExpenseOpen, setFloatingQuickExpenseOpen] = useState(false);
   const [month, setMonth] = useState(monthKey());
   const [lastUsed, setLastUsed] = useState({ category: '', date: '' });
   const [query, setQuery] = useState('');
@@ -144,6 +145,7 @@ export default function App() {
       if (nextView !== 'auth') showToast('Sign in or create an account to use Clearspace.');
       return;
     }
+    setFloatingQuickExpenseOpen(false);
     setView(nextView);
     if (nextView === 'add') {
       setLastUsed((current) => ({
@@ -157,6 +159,7 @@ export default function App() {
   }
 
   function openQuickExpense() {
+    setFloatingQuickExpenseOpen(false);
     setView('home');
     setQuickExpenseOpen(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -164,6 +167,14 @@ export default function App() {
 
   function toggleQuickExpense() {
     setQuickExpenseOpen((open) => !open);
+  }
+
+  function toggleFloatingQuickExpense() {
+    setFloatingQuickExpenseOpen((open) => !open);
+  }
+
+  function closeFloatingQuickExpense() {
+    setFloatingQuickExpenseOpen(false);
   }
 
   async function submitAuth({ mode, name, email, password }) {
@@ -435,7 +446,17 @@ export default function App() {
           <footer className="page-footer"><span className="footer-sparkle">✧</span> Clearspace · Personal finances, made clearer <span>·</span> Your data stays yours</footer>
         </main>
       </div>
-      {session && <BottomNav view={view} onChange={navigate} onQuickExpense={openQuickExpense} />}
+      {session && (
+        <BottomNav
+          view={view}
+          onChange={navigate}
+          onQuickExpense={openQuickExpense}
+          floatingQuickExpenseOpen={floatingQuickExpenseOpen}
+          onToggleFloatingQuickExpense={toggleFloatingQuickExpense}
+          onCloseFloatingQuickExpense={closeFloatingQuickExpense}
+          onSaveQuickExpense={saveQuickExpense}
+        />
+      )}
       <div className={`toast ${toast ? 'toast-visible' : ''}`} role="status" aria-live="polite">{toast}</div>
     </div>
   );
