@@ -95,7 +95,7 @@ function BudgetPanel({ ledger, stats, onManage }) {
   );
 }
 
-function CategoryDetails({ category, ledger, month, onSave, onRemove, onClose }) {
+function CategoryActivityGroup({ category, ledger, month, entries, expanded, onToggle, onSave, onRemove }) {
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(todayISO());
   const stats = getStats(ledger, month);
@@ -111,36 +111,58 @@ function CategoryDetails({ category, ledger, month, onSave, onRemove, onClose })
   }
 
   return (
-    <div className="category-detail-panel">
-      <div className="category-detail-heading">
-        <div><h3>{category.name}</h3><button className="category-detail-close" type="button" onClick={onClose}>Close</button></div>
-        <button className="subtle-remove" type="button" onClick={() => onRemove(category.name)}>Remove category</button>
+    <article className={`activity-category-group ${expanded ? 'activity-category-expanded' : ''}`}>
+      <div className="activity-category-heading">
+        <button className="activity-category-toggle" type="button" aria-expanded={expanded} onClick={onToggle}>
+          <span className="recent-icon" style={{ '--category-color': categoryColor(ledger.categories, category.name) }}>{[...category.name][0].toUpperCase()}</span>
+          <span className="activity-category-copy">
+            <b>{category.name}</b>
+            <small>{category.budget > 0 ? `${formatMoney(category.budget)} budget · ${formatMoney(remaining)} left` : 'No monthly budget set'}</small>
+          </span>
+          <span className="activity-category-spent">{formatMoney(spent)} spent</span>
+          <span className="activity-category-chevron" aria-hidden="true">{expanded ? '−' : '+'}</span>
+        </button>
+        <button className="subtle-remove activity-category-remove" type="button" onClick={() => onRemove(category.name)}>Remove</button>
       </div>
-      <div className="category-detail-summary">
-        <div><small>Monthly budget</small><b>{formatMoney(category.budget)}</b></div>
-        <div><small>Remaining</small><b className={remaining < 0 ? 'text-danger' : 'text-blue'}>{formatMoney(remaining)}</b></div>
-      </div>
-      <form className="category-detail-form" onSubmit={submit}>
-        <label className="field-label">Amount
-          <span className="currency-input"><span>₹</span><input aria-label={`${category.name} expense amount`} type="number" min="1" step="1" inputMode="numeric" placeholder="0" value={amount} onChange={(event) => setAmount(event.target.value)} required /></span>
-        </label>
-        <label className="field-label">Date
-          <input aria-label={`${category.name} expense date`} type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
-        </label>
-        <button className="primary-button" type="submit">Add expense <span>+</span></button>
-      </form>
-    </div>
+      {expanded && (
+        <div className="activity-category-content">
+          {entries.length ? (
+            <div className="category-transaction-list">
+              {entries.map((entry) => (
+                <article className="category-transaction-row" key={entry.id}>
+                  <span>{entry.note || category.name}</span>
+                  <small>{formatDate(entry.date)}</small>
+                  <strong>−{formatMoney(entry.amount)}</strong>
+                </article>
+              ))}
+            </div>
+          ) : <p className="category-transaction-empty">No {category.name} expenses this month yet.</p>}
+          <form className="category-detail-form" onSubmit={submit}>
+            <label className="field-label">Amount
+              <span className="currency-input"><span>₹</span><input aria-label={`${category.name} expense amount`} type="number" min="1" step="1" inputMode="numeric" placeholder="0" value={amount} onChange={(event) => setAmount(event.target.value)} required /></span>
+            </label>
+            <label className="field-label">Date
+              <input aria-label={`${category.name} expense date`} type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
+            </label>
+            <button className="primary-button" type="submit">Add expense <span>+</span></button>
+          </form>
+        </div>
+      )}
+    </article>
   );
 }
 
 function RecentActivity({ ledger, month, onShowAll, onAdd, onCategoryExpense, onRemoveCategory }) {
   const [selectedCategory, setSelectedCategory] = useState('');
-  const entries = getStats(ledger, month).transactions.slice(0, 5);
-  const activeCategory = ledger.categories.find((category) => category.name === selectedCategory);
-
-  function removeSelectedCategory(name) {
-    if (onRemoveCategory(name)) setSelectedCategory('');
-  }
+  const entries = getStats(ledger, month).transactions;
+  const categoryNames = new Set(ledger.categories.map((category) => category.name));
+  const otherEntries = entries.filter((entry) => !categoryNames.has(entry.category)).slice(0, 5);
+  const categories = ledger.categories
+    .map((category) => ({
+      category,
+      entries: entries.filter((entry) => entry.type !== 'income' && entry.category === category.name),
+    }))
+    .sort((a, b) => (b.entries[0]?.date || '').localeCompare(a.entries[0]?.date || ''));
 
   return (
     <section className="dashboard-panel recent-panel">
@@ -148,39 +170,35 @@ function RecentActivity({ ledger, month, onShowAll, onAdd, onCategoryExpense, on
         <div><h2>Recent activity</h2><p>Your latest entries this month.</p></div>
         <button className="panel-link" onClick={onShowAll}>View all <span>↗</span></button>
       </div>
-      {entries.length ? (
-        <div className="recent-list">
-          {entries.map((entry) => {
+      {categories.map(({ category, entries: categoryEntries }) => (
+        <CategoryActivityGroup
+          key={category.name}
+          category={category}
+          ledger={ledger}
+          month={month}
+          entries={categoryEntries}
+          expanded={selectedCategory === category.name}
+          onToggle={() => setSelectedCategory((current) => current === category.name ? '' : category.name)}
+          onSave={onCategoryExpense}
+          onRemove={onRemoveCategory}
+        />
+      ))}
+      {otherEntries.length > 0 && (
+        <div className="recent-list recent-uncategorized-list">
+          {otherEntries.map((entry) => {
             const income = entry.type === 'income';
-            const category = ledger.categories.find((item) => item.name === entry.category);
             return (
               <article className="recent-row" key={entry.id}>
-                <span className={`recent-icon ${income ? 'recent-income' : ''}`} style={!income ? { '--category-color': categoryColor(ledger.categories, entry.category) } : undefined}>{income ? '↙' : [...(entry.category || '?')][0].toUpperCase()}</span>
-                <div className="recent-copy">
-                  <b>{entry.note || entry.category}</b>
-                  <small>
-                    {formatDate(entry.date)} · {category ? (
-                      <button className="recent-category-trigger" type="button" onClick={() => setSelectedCategory(category.name)}>{category.name}</button>
-                    ) : entry.category}
-                  </small>
-                </div>
+                <span className={`recent-icon ${income ? 'recent-income' : ''}`} style={!income ? { '--category-color': categoryColor(ledger.categories, entry.category) } : undefined}>{income ? '↙' : [...(entry.note || '?')][0].toUpperCase()}</span>
+                <div className="recent-copy"><b>{entry.note || entry.category}</b><small>{formatDate(entry.date)} · {income ? entry.category : 'Quick expense'}</small></div>
                 <strong className={income ? 'text-mint' : ''}>{income ? '+' : '−'}{formatMoney(entry.amount)}</strong>
               </article>
             );
           })}
         </div>
-      ) : (
-        <div className="recent-empty"><span aria-hidden="true">◷</span><p>A fresh start</p><small>No activity for this month yet.</small></div>
       )}
-      {activeCategory && (
-        <CategoryDetails
-          category={activeCategory}
-          ledger={ledger}
-          month={month}
-          onSave={onCategoryExpense}
-          onRemove={removeSelectedCategory}
-          onClose={() => setSelectedCategory('')}
-        />
+      {!categories.length && !otherEntries.length && (
+        <div className="recent-empty"><span aria-hidden="true">◷</span><p>A fresh start</p><small>No activity for this month yet.</small></div>
       )}
       <button className="panel-footer-action" onClick={onAdd}>Add a transaction <span>+</span></button>
     </section>
