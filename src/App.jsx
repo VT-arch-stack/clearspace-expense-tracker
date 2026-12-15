@@ -12,9 +12,11 @@ import SalaryView from './components/SalaryView.jsx';
 import SideNav from './components/SideNav.jsx';
 import {
   emptyLedger,
+  getStats,
   importLedgerText,
   makeId,
   monthKey,
+  normalizeLedger,
   todayISO,
 } from './utils/ledger.js';
 import { supabase } from './lib/supabase.js';
@@ -307,7 +309,11 @@ export default function App() {
       showToast('Enter a valid monthly income.');
       return;
     }
-    setLedger((current) => ({ ...current, salary: amount }));
+    setLedger((current) => ({
+      ...current,
+      salaries: { ...current.salaries, [month]: amount },
+      rolloverStartMonth: month < current.rolloverStartMonth ? month : current.rolloverStartMonth,
+    }));
     setView('home');
     showToast('Monthly income saved.');
   }
@@ -374,7 +380,15 @@ export default function App() {
       case 'more':
         return <MoreView onNavigate={navigate} />;
       case 'salary':
-        return <SalaryView salary={ledger.salary} onSave={saveSalary} />;
+        return (
+          <SalaryView
+            salary={ledger.salaries[month] || 0}
+            month={month}
+            openingBalance={getStats(ledger, month).openingBalance}
+            onMonthChange={setMonth}
+            onSave={saveSalary}
+          />
+        );
       case 'categories':
         return <CategoriesView ledger={ledger} month={month} onMonthChange={setMonth} onAdd={addCategory} onBudgetChange={updateBudget} onRemove={removeCategory} />;
       case 'data':
@@ -457,15 +471,6 @@ export default function App() {
 
 function formatMoneyShort(amount) {
   return `₹${amount.toLocaleString('en-IN')}`;
-}
-
-function normalizeLedger(value) {
-  if (!value || typeof value !== 'object') return emptyLedger();
-  return {
-    salary: Number(value.salary) || 0,
-    categories: Array.isArray(value.categories) ? value.categories : [],
-    transactions: Array.isArray(value.transactions) ? value.transactions : [],
-  };
 }
 
 async function writeLedger(userId, ledger) {

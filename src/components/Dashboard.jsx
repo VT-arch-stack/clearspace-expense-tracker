@@ -240,7 +240,7 @@ export default function Dashboard({ ledger, month, onMonthChange, onManage, onAd
       />
       {quickExpenseOpen && <QuickExpenseForm onSave={onQuickExpense} onClose={onToggleQuickExpense} />}
       <div className="metric-grid">
-        <MetricCard title="Available balance" value={formatMoney(stats.left)} note="after expenses" icon="◈" tone="blue" />
+        <MetricCard title="Available balance" value={formatMoney(stats.left)} note={stats.openingBalance ? `${formatMoney(stats.openingBalance)} carried forward` : 'after expenses'} icon="◈" tone="blue" />
         <MetricCard title="Income this month" value={formatMoney(stats.income)} note="monthly total" icon="↙" tone="green" />
         <MetricCard title="Expenses this month" value={formatMoney(stats.spent)} note={change === null ? 'just getting started' : 'vs last month'} trend={change === null ? '' : `${change > 0 ? '↑' : '↓'} ${Math.abs(change)}%`} icon="↗" tone="violet" />
         <MetricCard title="Budget used" value={`${planned ? used : 0}%`} note={planned ? `${formatMoney(Math.max(0, planned - stats.spent))} still available` : 'set a monthly limit'} icon="◉" tone="orange" />

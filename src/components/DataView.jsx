@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import SectionHeading from './SectionHeading.jsx';
+import { monthKey } from '../utils/ledger.js';
 
 export default function DataView({ ledger, onImport, onDownload }) {
   const fileInput = useRef(null);
@@ -24,7 +25,10 @@ export default function DataView({ ledger, onImport, onDownload }) {
 
   const downloadBackup = () => {
     const backup = {
-      salary: ledger.salary,
+      salary: ledger.salaries[monthKey()] || ledger.legacySalary || 0,
+      salaries: ledger.salaries,
+      legacySalary: ledger.legacySalary,
+      rolloverStartMonth: ledger.rolloverStartMonth,
       categories: ledger.categories.map(({ name, budget }) => ({ name, budget })),
       transactions: ledger.transactions,
     };

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { categoryBudgetRemaining, emptyLedger, getStats, importLedgerText, loadLedger } from './ledger.js';
+import { categoryBudgetRemaining, emptyLedger, getStats, importLedgerText, loadLedger, normalizeLedger } from './ledger.js';
 
 test('category budget remaining decreases with expenses in the selected month only', () => {
   const ledger = {
@@ -25,6 +25,43 @@ test('unexpected expenses without a user-selected category reduce available bala
   };
 
   assert.equal(getStats(ledger, '2026-12').left, 970);
+});
+
+test('monthly salary is separate and the previous month closing balance carries forward', () => {
+  const ledger = {
+    salary: 0,
+    salaries: { '2026-01': 20000, '2026-02': 20000 },
+    legacySalary: 0,
+    rolloverStartMonth: '2026-01',
+    categories: [{ name: 'Food', budget: 5000 }],
+    transactions: [
+      { id: 'jan-food', type: 'expense', amount: 19800, category: 'Food', date: '2026-01-20', note: '' },
+      { id: 'feb-food', type: 'expense', amount: 100, category: 'Food', date: '2026-02-02', note: '' },
+    ],
+  };
+
+  const january = getStats(ledger, '2026-01');
+  const february = getStats(ledger, '2026-02');
+  assert.equal(january.left, 200);
+  assert.equal(february.openingBalance, 200);
+  assert.equal(february.income, 20000);
+  assert.equal(february.left, 20100);
+  assert.equal(february.byCategory.Food, 100);
+});
+
+test('legacy shared salary migrates to the current month without repeating in future months', () => {
+  const ledger = normalizeLedger({
+    salary: 20000,
+    categories: [],
+    transactions: [{ id: 'jan-expense', type: 'expense', amount: 19800, category: 'Food', date: '2026-01-20', note: '' }],
+  }, '2026-02');
+
+  assert.equal(getStats(ledger, '2026-01').left, 200);
+  assert.equal(getStats(ledger, '2026-02').openingBalance, 200);
+  assert.equal(getStats(ledger, '2026-02').income, 20000);
+  assert.equal(getStats(ledger, '2026-03').openingBalance, 20200);
+  assert.equal(getStats(ledger, '2026-03').income, 0);
+  assert.equal(getStats(ledger, '2025-12').income, 20000);
 });
 
 test('a recurring-marked January entry stays in January and is not copied into February', () => {
@@ -78,9 +115,12 @@ test('loading the original browser data migrates income and removes auto-generat
   };
 
   try {
-    const migrated = loadLedger();
-    assert.equal(migrated.salary, 42000);
+    const migrated = loadLedger('2026-02');
+    assert.equal(migrated.salaries['2026-02'], 42000);
+    assert.equal(migrated.legacySalary, 42000);
     assert.equal(getStats(migrated, '2026-01').income, 42500);
+    assert.equal(getStats(migrated, '2026-02').income, 42000);
+    assert.equal(getStats(migrated, '2026-02').openingBalance, 41600);
     assert.equal(getStats(migrated, '2026-02').spent, 0);
     assert.equal(migrated.transactions.length, 2);
   } finally {

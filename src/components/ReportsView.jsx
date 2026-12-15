@@ -24,6 +24,7 @@ export default function ReportsView({ ledger, month, onMonthChange, onDownload, 
     const body = [
       `Clearspace expense report — ${month}`,
       '',
+      `Opening balance: ${formatMoney(stats.openingBalance)}`,
       `Income: ${formatMoney(stats.income)}`,
       `Expenses: ${formatMoney(stats.spent)}`,
       `Remaining: ${formatMoney(stats.left)}`,
@@ -43,6 +44,7 @@ export default function ReportsView({ ledger, month, onMonthChange, onDownload, 
         <span className="eyebrow">A MONTH IN A MOMENT</span>
         <div className="report-total">{formatMoney(stats.left)}</div>
         <small>left after this month’s spending</small>
+        {stats.openingBalance !== 0 && <small>{formatMoney(stats.openingBalance)} carried forward from earlier months</small>}
         <div className="report-stat-grid">
           <div><span className="report-stat-icon income-icon">↙</span><small>Income</small><b>{formatMoney(stats.income)}</b></div>
           <div><span className="report-stat-icon expense-icon">↗</span><small>Spent</small><b>{formatMoney(stats.spent)}</b></div>
@@ -83,10 +85,11 @@ function createPDF(ledger, month, jsPDF) {
   document.text('Clearspace expense report', 14, 20);
   document.setFontSize(12);
   document.text(month, 14, 29);
-  document.text(`Income: ${pdfMoney(stats.income)}`, 14, 42);
-  document.text(`Spent: ${pdfMoney(stats.spent)}`, 14, 50);
-  document.text(`Left: ${pdfMoney(stats.left)}`, 14, 58);
-  let y = 72;
+  document.text(`Opening balance: ${pdfMoney(stats.openingBalance)}`, 14, 42);
+  document.text(`Income: ${pdfMoney(stats.income)}`, 14, 50);
+  document.text(`Spent: ${pdfMoney(stats.spent)}`, 14, 58);
+  document.text(`Left: ${pdfMoney(stats.left)}`, 14, 66);
+  let y = 80;
   document.setFontSize(10);
   document.text('Category', 14, y);
   document.text('Spent', 100, y);

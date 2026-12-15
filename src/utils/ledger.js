@@ -45,37 +45,68 @@ export const formatDate = (date) =>
 export const makeId = () =>
   `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
-export const emptyLedger = () => ({ salary: 0, categories: [], transactions: [] });
+export const emptyLedger = (rolloverStartMonth = monthKey()) => ({
+  salary: 0,
+  salaries: {},
+  legacySalary: 0,
+  rolloverStartMonth,
+  categories: [],
+  transactions: [],
+});
 
-export function loadLedger() {
+export function normalizeLedger(value, currentMonth = monthKey()) {
+  if (!value || typeof value !== 'object') return emptyLedger(currentMonth);
+
+  const hasMonthlySalaries = value.salaries && typeof value.salaries === 'object' && !Array.isArray(value.salaries);
+  const legacySalary = Math.max(0, Math.round(Number(
+    value.legacySalary ?? (hasMonthlySalaries ? 0 : value.salary ?? value.sal),
+  ) || 0));
+  const migrationStartMonth = shiftMonth(currentMonth, -1);
+  const salaries = hasMonthlySalaries
+    ? Object.fromEntries(Object.entries(value.salaries)
+      .filter(([month]) => /^\d{4}-(0[1-9]|1[0-2])$/.test(month))
+      .map(([month, amount]) => [month, Math.max(0, Math.round(Number(amount) || 0))]))
+    : (legacySalary ? { [migrationStartMonth]: legacySalary, [currentMonth]: legacySalary } : {});
+  const categories = value.categories ?? value.cats;
+  const transactions = value.transactions ?? value.tx;
+  const rolloverStartMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(value.rolloverStartMonth)
+    ? value.rolloverStartMonth
+    : (hasMonthlySalaries ? currentMonth : migrationStartMonth);
+
+  return {
+    salary: 0,
+    salaries,
+    legacySalary,
+    rolloverStartMonth,
+    categories: Array.isArray(categories)
+      ? categories.map((category) => ({
+        name: String(category.name ?? category.n ?? ''),
+        budget: Math.max(0, Math.round(Number(category.budget ?? category.b) || 0)),
+      })).filter((category) => category.name)
+      : [],
+    transactions: Array.isArray(transactions)
+      ? transactions.map((transaction) => ({
+        id: String(transaction.id),
+        type: (transaction.type ?? transaction.t) === 'income' || transaction.t === 'i' ? 'income' : 'expense',
+        amount: Number(transaction.amount ?? transaction.a) || 0,
+        category: String(transaction.category ?? transaction.c ?? ''),
+        date: String(transaction.date ?? transaction.d ?? ''),
+        note: String(transaction.note ?? transaction.n ?? ''),
+        recurring: Boolean(transaction.recurring ?? transaction.r),
+        source: String(transaction.source ?? transaction.src ?? ''),
+        until: transaction.until ?? transaction.u,
+      })).filter((transaction) => !transaction.source)
+      : [],
+  };
+}
+
+export function loadLedger(currentMonth = monthKey()) {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ledger2'));
-    const categories = saved?.categories ?? saved?.cats;
-    const transactions = saved?.transactions ?? saved?.tx;
-    if (Array.isArray(categories) && Array.isArray(transactions)) {
-      return {
-        salary: Number(saved.salary ?? saved.sal) || 0,
-        categories: categories.map((category) => ({
-          name: String(category.name ?? category.n ?? ''),
-          budget: Math.max(0, Math.round(Number(category.budget ?? category.b) || 0)),
-        })).filter((category) => category.name),
-        transactions: transactions.map((transaction) => ({
-          id: String(transaction.id),
-          type: (transaction.type ?? transaction.t) === 'income' || transaction.t === 'i' ? 'income' : 'expense',
-          amount: Number(transaction.amount ?? transaction.a) || 0,
-          category: String(transaction.category ?? transaction.c ?? ''),
-          date: String(transaction.date ?? transaction.d ?? ''),
-          note: String(transaction.note ?? transaction.n ?? ''),
-          recurring: Boolean(transaction.recurring ?? transaction.r),
-          source: String(transaction.source ?? transaction.src ?? ''),
-          until: transaction.until ?? transaction.u,
-        })).filter((transaction) => !transaction.source),
-      };
-    }
+    return normalizeLedger(saved, currentMonth);
   } catch {
-    return emptyLedger();
+    return emptyLedger(currentMonth);
   }
-  return emptyLedger();
 }
 
 export const transactionsForMonth = (ledger, month) =>
@@ -94,14 +125,42 @@ export function getStats(ledger, month) {
     .filter((item) => item.type === 'income')
     .reduce((sum, item) => sum + item.amount, 0);
   const spent = expenses.reduce((sum, item) => sum + item.amount, 0);
+  const monthSalaries = ledger.salaries || {};
+  const rolloverStartMonth = ledger.rolloverStartMonth || month;
+  const isLegacyLedger = !ledger.rolloverStartMonth && !ledger.salaries;
+  const salary = monthSalaries[month] ?? (
+    month < rolloverStartMonth || isLegacyLedger
+      ? Number(ledger.legacySalary ?? ledger.salary) || 0
+      : 0
+  );
+  const openingBalance = month < rolloverStartMonth || isLegacyLedger
+    ? 0
+    : getOpeningBalance(ledger, month, rolloverStartMonth);
   return {
     transactions,
     byCategory,
-    income: ledger.salary + extraIncome,
+    salary,
+    openingBalance,
+    income: salary + extraIncome,
     spent,
-    left: ledger.salary + extraIncome - spent,
+    left: openingBalance + salary + extraIncome - spent,
     categories: Object.entries(byCategory).sort((a, b) => b[1] - a[1]),
   };
+}
+
+function getOpeningBalance(ledger, month, startMonth) {
+  let balance = 0;
+  for (let cursor = startMonth; cursor < month; cursor = shiftMonth(cursor, 1)) {
+    const transactions = ledger.transactions.filter((transaction) => transaction.date.startsWith(cursor));
+    const income = transactions
+      .filter((transaction) => transaction.type === 'income')
+      .reduce((sum, transaction) => sum + transaction.amount, 0);
+    const expenses = transactions
+      .filter((transaction) => transaction.type !== 'income')
+      .reduce((sum, transaction) => sum + transaction.amount, 0);
+    balance += (ledger.salaries?.[cursor] || 0) + income - expenses;
+  }
+  return balance;
 }
 
 export const categoryColor = (categories, name) => {
@@ -169,7 +228,8 @@ export function parseCSV(text) {
 export function importLedgerText(text, ledger) {
   let imported = 0;
   let result = {
-    salary: ledger.salary,
+    ...ledger,
+    salaries: { ...(ledger.salaries || {}) },
     categories: ledger.categories.map((category) => ({ ...category })),
     transactions: [...ledger.transactions],
   };
@@ -185,6 +245,7 @@ export function importLedgerText(text, ledger) {
       return { error: 'That is not a backup from this app.' };
     }
 
+    const importedLedger = normalizeLedger(backup);
     const categories = backup.categories ?? backup.cats;
     const transactions = backup.transactions ?? backup.tx;
     categories.forEach((category) => {
@@ -214,7 +275,13 @@ export function importLedgerText(text, ledger) {
       });
       imported += 1;
     });
-    if (!result.salary) result.salary = Math.max(0, Math.round(Number(backup.salary ?? backup.sal) || 0));
+    Object.entries(importedLedger.salaries).forEach(([month, amount]) => {
+      if (!(month in result.salaries)) result.salaries[month] = amount;
+    });
+    if (!result.legacySalary) result.legacySalary = importedLedger.legacySalary;
+    if (importedLedger.rolloverStartMonth < result.rolloverStartMonth) {
+      result.rolloverStartMonth = importedLedger.rolloverStartMonth;
+    }
   } else {
     parseCSV(text).forEach((row) => {
       const date = parseDate(row[0] || '');
