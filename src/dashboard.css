@@ -329,7 +329,9 @@ h2 { color: #1c2a43; font: 700 13px/1.4 'Manrope', sans-serif; letter-spacing: -
   .nav-item.selected { color: #1762c8; }
   .nav-icon { font-size: 17px; }
   .nav-label { font-size: 8px; }
-  .nav-add { width: 42px; height: 42px; border-color: #2167d4; border-radius: 14px; background: #2167d4; box-shadow: 0 4px 11px rgba(36, 104, 210, .23); color: white; font-size: 24px; }
+  .nav-add { width: 42px; height: 49px; border: 0; border-radius: 12px; background: transparent; box-shadow: none; color: #2167d4; font-size: 24px; }
+  .nav-floating-add { position: absolute; right: calc(12.5% - 22px); bottom: calc(100% + 10px); display: grid; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 50%; background: #2167d4; box-shadow: 0 5px 15px rgba(36, 104, 210, .3); color: white; font-size: 27px; line-height: 1; cursor: pointer; }
+  .nav-floating-add:hover { background: #1859bf; }
   .toast { bottom: 77px; }
   .auth-layout { min-height: 440px; grid-template-columns: 1fr; }
   .auth-promo { min-height: 195px; padding: 17px; }

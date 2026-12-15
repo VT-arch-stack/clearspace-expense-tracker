@@ -1,6 +1,7 @@
 import SectionHeading from './SectionHeading.jsx';
 
 const LINKS = [
+  { view: 'report', icon: '▥', title: 'Analytics & reports', detail: 'See how your money is moving', color: 'blue' },
   { view: 'salary', icon: '↙', title: 'Monthly income', detail: 'Keep your monthly salary up to date', color: 'mint' },
   { view: 'categories', icon: '◫', title: 'Categories & budgets', detail: 'Make a plan that feels right for you', color: 'blue' },
   { view: 'data', icon: '⇧', title: 'Your data', detail: 'Import, export, or keep a backup', color: 'lilac' },
