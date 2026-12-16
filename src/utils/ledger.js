@@ -127,6 +127,11 @@ export const transactionsForMonth = (ledger, month) =>
     .filter((transaction) => transaction.date.startsWith(month))
     .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 
+export const removeTransaction = (ledger, id) => ({
+  ...ledger,
+  transactions: ledger.transactions.filter((transaction) => transaction.id !== id),
+});
+
 export function getStats(ledger, month) {
   const transactions = transactionsForMonth(ledger, month);
   const expenses = transactions.filter((item) => item.type !== 'income');

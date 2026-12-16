@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { categoryBudgetRemaining, emptyLedger, getStats, importLedgerText, loadLedger, normalizeLedger } from './ledger.js';
+import { categoryBudgetRemaining, emptyLedger, getStats, importLedgerText, loadLedger, normalizeLedger, removeTransaction } from './ledger.js';
 
 test('category budget remaining decreases with expenses in the selected month only', () => {
   const ledger = {
@@ -27,6 +27,23 @@ test('unexpected expenses without a user-selected category reduce available bala
   };
 
   assert.equal(getStats(ledger, '2026-12').left, 970);
+});
+
+test('removing an expense returns its amount to the available balance', () => {
+  const ledger = normalizeLedger({
+    salaries: { '2026-12': 1000 },
+    rolloverStartMonth: '2026-12',
+    categories: [],
+    transactions: [
+      { id: 'keep', type: 'expense', amount: 25, category: 'Food', date: '2026-12-14' },
+      { id: 'remove', type: 'expense', amount: 30, category: 'Unexpected', date: '2026-12-15' },
+    ],
+  }, '2026-12');
+
+  const afterRemoval = removeTransaction(ledger, 'remove');
+  assert.equal(getStats(ledger, '2026-12').left, 945);
+  assert.equal(getStats(afterRemoval, '2026-12').left, 975);
+  assert.deepEqual(afterRemoval.transactions.map(({ id }) => id), ['keep']);
 });
 
 test('monthly salary is separate and the previous month closing balance carries forward', () => {

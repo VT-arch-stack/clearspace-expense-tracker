@@ -17,9 +17,11 @@ import {
   makeId,
   monthKey,
   normalizeLedger,
+  removeTransaction,
   todayISO,
 } from './utils/ledger.js';
 import { supabase } from './lib/supabase.js';
+import ConfirmationDialog from './components/ConfirmationDialog.jsx';
 
 const initialView = 'auth';
 
@@ -33,6 +35,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [toast, setToast] = useState('');
   const [toastKey, setToastKey] = useState(0);
+  const [confirmation, setConfirmation] = useState(null);
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authBusy, setAuthBusy] = useState(false);
@@ -285,13 +288,18 @@ export default function App() {
   }
 
   function removeCategory(name) {
-    if (!window.confirm(`Remove the ${name} category? Existing entries will remain in your activity.`)) return false;
-    setLedger((current) => ({
-      ...current,
-      categories: current.categories.filter((category) => category.name !== name),
-      transactions: current.transactions,
-    }));
-    showToast(`${name} category removed.`);
+    setConfirmation({
+      title: `Remove ${name}?`,
+      message: `The ${name} category will be removed. Existing entries will remain in your activity.`,
+      confirmLabel: 'Remove category',
+      onConfirm: () => {
+        setLedger((current) => ({
+          ...current,
+          categories: current.categories.filter((category) => category.name !== name),
+        }));
+        showToast(`${name} category removed.`);
+      },
+    });
     return true;
   }
 
@@ -319,12 +327,23 @@ export default function App() {
   }
 
   function removeEntry(id) {
-    if (!window.confirm('Remove this entry?')) return;
-    setLedger((current) => ({
-      ...current,
-      transactions: current.transactions.filter((transaction) => transaction.id !== id),
-    }));
-    showToast('Entry removed.');
+    const entry = ledger.transactions.find((transaction) => transaction.id === id);
+    if (!entry) return;
+    const isIncome = entry.type === 'income';
+    const amount = formatMoneyShort(entry.amount);
+    setConfirmation({
+      title: `Remove this ${isIncome ? 'income' : 'expense'}?`,
+      message: isIncome
+        ? `${amount} will be taken out of your available balance.`
+        : `${amount} will be added back to your available balance.`,
+      confirmLabel: 'Remove entry',
+      onConfirm: () => {
+        setLedger((current) => removeTransaction(current, id));
+        showToast(isIncome
+          ? `${amount} income removed from your available balance.`
+          : `${amount} returned to your available balance.`);
+      },
+    });
   }
 
   function importText(text) {
@@ -462,6 +481,19 @@ export default function App() {
           onToggleFloatingQuickExpense={toggleFloatingQuickExpense}
           onCloseFloatingQuickExpense={closeFloatingQuickExpense}
           onSaveQuickExpense={saveQuickExpense}
+        />
+      )}
+      {confirmation && (
+        <ConfirmationDialog
+          title={confirmation.title}
+          message={confirmation.message}
+          confirmLabel={confirmation.confirmLabel}
+          onCancel={() => setConfirmation(null)}
+          onConfirm={() => {
+            const { onConfirm } = confirmation;
+            setConfirmation(null);
+            onConfirm();
+          }}
         />
       )}
       <div className={`toast ${toast ? 'toast-visible' : ''}`} role="status" aria-live="polite">{toast}</div>
