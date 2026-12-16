@@ -61,17 +61,16 @@ export function normalizeLedger(value, currentMonth = monthKey()) {
   const legacySalary = Math.max(0, Math.round(Number(
     value.legacySalary ?? (hasMonthlySalaries ? 0 : value.salary ?? value.sal),
   ) || 0));
-  const migrationStartMonth = shiftMonth(currentMonth, -1);
   const salaries = hasMonthlySalaries
     ? Object.fromEntries(Object.entries(value.salaries)
       .filter(([month]) => /^\d{4}-(0[1-9]|1[0-2])$/.test(month))
       .map(([month, amount]) => [month, Math.max(0, Math.round(Number(amount) || 0))]))
-    : (legacySalary ? { [migrationStartMonth]: legacySalary, [currentMonth]: legacySalary } : {});
+    : (legacySalary ? { [currentMonth]: legacySalary } : {});
   const categories = value.categories ?? value.cats;
   const transactions = value.transactions ?? value.tx;
   const rolloverStartMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(value.rolloverStartMonth)
     ? value.rolloverStartMonth
-    : (hasMonthlySalaries ? currentMonth : migrationStartMonth);
+    : currentMonth;
 
   return {
     salary: 0,

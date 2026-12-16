@@ -49,7 +49,7 @@ test('monthly salary is separate and the previous month closing balance carries 
   assert.equal(february.byCategory.Food, 100);
 });
 
-test('legacy shared salary migrates to the current month without repeating in future months', () => {
+test('legacy salary migration does not invent a previous month closing balance', () => {
   const ledger = normalizeLedger({
     salary: 20000,
     categories: [],
@@ -57,11 +57,26 @@ test('legacy shared salary migrates to the current month without repeating in fu
   }, '2026-02');
 
   assert.equal(getStats(ledger, '2026-01').left, 200);
-  assert.equal(getStats(ledger, '2026-02').openingBalance, 200);
+  assert.equal(getStats(ledger, '2026-02').openingBalance, 0);
   assert.equal(getStats(ledger, '2026-02').income, 20000);
-  assert.equal(getStats(ledger, '2026-03').openingBalance, 20200);
+  assert.equal(getStats(ledger, '2026-02').left, 20000);
+  assert.equal(getStats(ledger, '2026-03').openingBalance, 20000);
   assert.equal(getStats(ledger, '2026-03').income, 0);
   assert.equal(getStats(ledger, '2025-12').income, 20000);
+});
+
+test('starting in December shows only December salary minus December expenses', () => {
+  const ledger = normalizeLedger({
+    salary: 30000,
+    categories: [],
+    transactions: [{ id: 'dec-expense', type: 'expense', amount: 8000, category: 'Food', date: '2026-12-10', note: '' }],
+  }, '2026-12');
+
+  const december = getStats(ledger, '2026-12');
+  assert.equal(december.openingBalance, 0);
+  assert.equal(december.income, 30000);
+  assert.equal(december.spent, 8000);
+  assert.equal(december.left, 22000);
 });
 
 test('a recurring-marked January entry stays in January and is not copied into February', () => {
@@ -120,7 +135,7 @@ test('loading the original browser data migrates income and removes auto-generat
     assert.equal(migrated.legacySalary, 42000);
     assert.equal(getStats(migrated, '2026-01').income, 42500);
     assert.equal(getStats(migrated, '2026-02').income, 42000);
-    assert.equal(getStats(migrated, '2026-02').openingBalance, 41600);
+    assert.equal(getStats(migrated, '2026-02').openingBalance, 0);
     assert.equal(getStats(migrated, '2026-02').spent, 0);
     assert.equal(migrated.transactions.length, 2);
   } finally {
