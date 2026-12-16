@@ -5,7 +5,7 @@ export default function AuthView({ configured, busy, onSubmit }) {
   return (
     <section className="auth-layout">
       <div className="auth-promo">
-        <span className="auth-brand"><span className="side-brand-icon">✦</span> Clearspace</span>
+        <span className="auth-brand"><img className="side-brand-icon" src="/kosha-logo.svg" alt="" aria-hidden="true" /> KOSHA</span>
         <div className="auth-promo-copy">
           <span className="eyebrow">MONEY, WITH MORE MEANING</span>
           <h1>A clearer view of your money starts here.</h1>
@@ -16,7 +16,7 @@ export default function AuthView({ configured, busy, onSubmit }) {
       </div>
       <div className="auth-panel">
         <span className="eyebrow">{mode === 'login' ? 'WELCOME BACK' : 'A FRESH START'}</span>
-        <h2>{mode === 'login' ? 'Sign in to Clearspace' : 'Create your account'}</h2>
+        <h2>{mode === 'login' ? 'Sign in to KOSHA' : 'Create your account'}</h2>
         <p className="auth-subtitle">{mode === 'login' ? 'Pick up right where you left off.' : 'A few details and you’re on your way.'}</p>
         <form className="auth-form" onSubmit={(event) => {
           event.preventDefault();
@@ -35,7 +35,7 @@ export default function AuthView({ configured, busy, onSubmit }) {
           <button className="primary-button auth-submit" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'} <span>→</span></button>
         </form>
         <div className="auth-switch">
-          {mode === 'login' ? 'New to Clearspace?' : 'Already have an account?'}
+          {mode === 'login' ? 'New to KOSHA?' : 'Already have an account?'}
           <button onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>{mode === 'login' ? 'Create account' : 'Sign in'}</button>
         </div>
         <div className="auth-notice"><span>ⓘ</span><p>{configured ? 'Sign in or create an account to unlock your private tracker. Your password is handled securely.' : 'Secure sign-in is being prepared. Your details and expenses will not be saved until it is ready.'}</p></div>

@@ -10,9 +10,9 @@ export default function SideNav({ view, userEmail, onChange, onSignOut }) {
   const active = ['salary', 'more'].includes(view) ? 'home' : view;
   return (
     <aside className="side-nav">
-      <button className="side-brand" onClick={() => onChange('home')} aria-label="Clearspace dashboard">
-        <span className="side-brand-icon" aria-hidden="true">✦</span>
-        <span><b>Clearspace</b><small>PERSONAL FINANCE</small></span>
+      <button className="side-brand" onClick={() => onChange('home')} aria-label="KOSHA dashboard">
+        <img className="side-brand-icon" src="/kosha-logo.svg" alt="" aria-hidden="true" />
+        <span><b>KOSHA</b><small>PERSONAL FINANCE</small></span>
       </button>
       <span className="side-label">WORKSPACE</span>
       <nav className="side-links" aria-label="Workspace">

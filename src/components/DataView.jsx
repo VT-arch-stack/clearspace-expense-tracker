@@ -32,7 +32,7 @@ export default function DataView({ ledger, onImport, onDownload }) {
       categories: ledger.categories.map(({ name, budget }) => ({ name, budget })),
       transactions: ledger.transactions,
     };
-    onDownload('clearspace-backup.json', new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+    onDownload('kosha-backup.json', new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
   };
 
   return (
@@ -41,7 +41,7 @@ export default function DataView({ ledger, onImport, onDownload }) {
       <section className="glass-card data-card">
         <div className="data-feature">
           <span className="feature-orb blue-orb" aria-hidden="true">⇧</span>
-          <div><span className="eyebrow">BRING THINGS IN</span><h2>Import your entries</h2><p>Choose a CSV with Date, Category, Amount, and Note columns—or restore a Clearspace JSON backup. Entries stay in the month they’re dated.</p></div>
+          <div><span className="eyebrow">BRING THINGS IN</span><h2>Import your entries</h2><p>Choose a CSV with Date, Category, Amount, and Note columns—or restore a KOSHA JSON backup. Entries stay in the month they’re dated.</p></div>
         </div>
         <input ref={fileInput} className="visually-hidden" type="file" accept=".csv,.json,text/csv,application/json" onChange={chooseFile} />
         <button className="primary-button" disabled={busy} onClick={() => fileInput.current?.click()}>{busy ? 'Reading your file…' : 'Choose a file'} <span>↑</span></button>
@@ -54,7 +54,7 @@ export default function DataView({ ledger, onImport, onDownload }) {
         </div>
         <div className="data-actions">
           <button className="secondary-button" onClick={downloadBackup}>Save a backup <span>↧</span></button>
-          <button className="tertiary-button" onClick={() => onDownload('clearspace-template.csv', new Blob(['Date,Category,Amount,Note\n'], { type: 'text/csv;charset=utf-8' }))}>Blank CSV template</button>
+          <button className="tertiary-button" onClick={() => onDownload('kosha-template.csv', new Blob(['Date,Category,Amount,Note\n'], { type: 'text/csv;charset=utf-8' }))}>Blank CSV template</button>
         </div>
       </section>
       <p className="privacy-note"><span aria-hidden="true">♧</span> Your data lives on this device. It is never sent anywhere.</p>

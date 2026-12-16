@@ -10,19 +10,19 @@ export default function ReportsView({ ledger, month, onMonthChange, onDownload, 
       'Date,Category,Amount,Note',
       ...monthEntries.map((entry) => [entry.date, csvCell(entry.type === 'income' ? 'Income' : entry.category), entry.amount, csvCell(entry.note)].join(',')),
     ].join('\n');
-    onDownload(`clearspace-${month}.csv`, new Blob(['\uFEFF', body], { type: 'text/csv;charset=utf-8' }));
+    onDownload(`kosha-${month}.csv`, new Blob(['\uFEFF', body], { type: 'text/csv;charset=utf-8' }));
   };
   const downloadPdf = async () => {
     try {
       const { jsPDF } = await import('jspdf');
-      onDownload(`clearspace-${month}.pdf`, createPDF(ledger, month, jsPDF));
+      onDownload(`kosha-${month}.pdf`, createPDF(ledger, month, jsPDF));
     } catch {
       onError('Could not generate the PDF report. Please try again.');
     }
   };
   const emailReport = () => {
     const body = [
-      `Clearspace expense report — ${month}`,
+      `KOSHA expense report — ${month}`,
       '',
       `Opening balance: ${formatMoney(stats.openingBalance)}`,
       `Income: ${formatMoney(stats.income)}`,
@@ -82,7 +82,7 @@ function createPDF(ledger, month, jsPDF) {
   const pdfMoney = (amount) => formatMoney(amount).replace(/₹/g, 'Rs ');
   const document = new jsPDF();
   document.setFontSize(20);
-  document.text('Clearspace expense report', 14, 20);
+  document.text('KOSHA expense report', 14, 20);
   document.setFontSize(12);
   document.text(month, 14, 29);
   document.text(`Opening balance: ${pdfMoney(stats.openingBalance)}`, 14, 42);

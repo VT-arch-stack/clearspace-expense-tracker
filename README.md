@@ -1,4 +1,4 @@
-# Clearspace expense tracker
+# KOSHA expense tracker
 
 A component-based React expense tracker built with Vite. Email/password accounts use Supabase Auth; each account's ledger is stored in a private Supabase row protected by row-level security. Transactions stay in the month they are dated. The app can import CSV/JSON backups and export monthly CSV/PDF reports.
 

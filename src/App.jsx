@@ -144,7 +144,7 @@ export default function App() {
   function navigate(nextView) {
     if (!session) {
       setView('auth');
-      if (nextView !== 'auth') showToast('Sign in or create an account to use Clearspace.');
+      if (nextView !== 'auth') showToast('Sign in or create an account to use KOSHA.');
       return;
     }
     setFloatingQuickExpenseOpen(false);
@@ -423,8 +423,8 @@ export default function App() {
       <div className={`app-main ${session ? '' : 'app-main-auth'}`}>
         {session && (
         <header className="topbar">
-          <button className="mobile-brand" aria-label="Clearspace dashboard" onClick={() => navigate('home')}>
-            <span className="side-brand-icon" aria-hidden="true">✦</span><b>Clearspace</b>
+          <button className="mobile-brand" aria-label="KOSHA dashboard" onClick={() => navigate('home')}>
+            <img className="side-brand-icon" src="/kosha-logo.svg" alt="" aria-hidden="true" /><b>KOSHA</b>
           </button>
           <form className="top-search" onSubmit={(event) => {
             event.preventDefault();
@@ -451,7 +451,7 @@ export default function App() {
         )}
         <main className="main-content">
           <div className="page-content" key={view}>{screen}</div>
-          <footer className="page-footer"><span className="footer-sparkle">✧</span> Clearspace · Personal finances, made clearer <span>·</span> Your data stays yours</footer>
+          <footer className="page-footer"><span className="footer-sparkle">✧</span> KOSHA · Personal finances, made clearer <span>·</span> Your data stays yours</footer>
         </main>
       </div>
       {session && (

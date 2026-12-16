@@ -37,7 +37,7 @@ body { min-width: 0; background: #f3f6fc; color: #17243b; }
   color: #d3ddf0;
 }
 .side-brand { display: flex; align-items: center; gap: 10px; padding: 1px 9px 24px; border: 0; background: transparent; color: white; text-align: left; cursor: pointer; }
-.side-brand-icon { display: grid; width: 35px; height: 35px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: #0db67b; color: white; font-size: 19px; }
+.side-brand-icon { display: block; width: 35px; height: 35px; flex: 0 0 auto; object-fit: contain; }
 .side-brand b { display: block; font: 700 15px 'Manrope', sans-serif; }
 .side-brand small { display: block; margin-top: 3px; color: #8fa0bc; font-size: 8px; letter-spacing: .11em; }
 .side-label { margin: 0 9px 9px; color: #7484a1; font-size: 8px; font-weight: 700; letter-spacing: .13em; }
@@ -85,7 +85,7 @@ body { min-width: 0; background: #f3f6fc; color: #17243b; }
 .top-search kbd { padding: 2px 5px; border: 1px solid #e0e6f0; border-radius: 4px; background: white; color: #8390a5; font: 9px 'DM Sans', sans-serif; }
 .topbar-date { display: flex; align-items: center; gap: 6px; color: #64748b; font-size: 10px; white-space: nowrap; }
 .mobile-brand { display: none; align-items: center; gap: 7px; padding: 0; border: 0; background: transparent; color: #233a5e; font: 700 11px 'Manrope', sans-serif; white-space: nowrap; cursor: pointer; }
-.mobile-brand .side-brand-icon { width: 25px; height: 25px; border-radius: 8px; font-size: 14px; }
+.mobile-brand .side-brand-icon { width: 25px; height: 25px; }
 .topbar-date > span { color: #435c82; font-size: 13px; }
 .top-signin { display: inline-flex; height: 32px; align-items: center; gap: 7px; padding: 0 11px; border: 1px solid #dce5f2; border-radius: 7px; background: white; color: #264976; font-size: 10px; font-weight: 600; cursor: pointer; }
 .top-signin:hover { border-color: #9ebce8; background: #f7faff; }
