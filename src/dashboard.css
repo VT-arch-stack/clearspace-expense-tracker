@@ -135,7 +135,8 @@ h2 { color: #1c2a43; font: 700 13px/1.4 'Manrope', sans-serif; letter-spacing: -
 .activity-category-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
 .activity-category-copy b { overflow: hidden; color: #2a3952; font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .activity-category-copy small { overflow: hidden; color: #8290a4; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
-.activity-category-spent { flex: 0 0 auto; color: #293a57; font-size: 9px; font-weight: 600; }
+.activity-category-spent { display: flex; flex: 0 0 auto; align-items: flex-end; flex-direction: column; gap: 3px; color: #293a57; font-size: 9px; font-weight: 600; }
+.activity-category-spent small { color: #8290a4; font-size: 8px; font-weight: 500; white-space: nowrap; }
 .activity-category-chevron { width: 18px; color: #286fda; font-size: 14px; text-align: center; }
 .activity-category-remove { flex: 0 0 auto; }
 .activity-category-content { display: flex; flex-direction: column; gap: 10px; margin: 0 0 10px 38px; padding: 10px; border: 1px solid #e6ecf5; border-radius: 8px; background: #fafcff; }
@@ -146,6 +147,8 @@ h2 { color: #1c2a43; font: 700 13px/1.4 'Manrope', sans-serif; letter-spacing: -
 .category-transaction-row strong { color: #293a57; font-size: 9px; }
 .category-transaction-remove, .recent-entry-remove { flex: 0 0 auto; font-size: 8px; }
 .category-transaction-empty { color: #8290a4; font-size: 9px; }
+.category-form-toggle { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 3px 0; border: 0; background: transparent; color: #276bd1; font-size: 9px; font-weight: 600; cursor: pointer; }
+.category-form-toggle span { font-size: 13px; }
 .category-detail-form { display: grid; grid-template-columns: minmax(110px, .7fr) minmax(145px, .9fr) auto; align-items: end; gap: 9px; padding-top: 10px; border-top: 1px solid #edf0f6; }
 .category-detail-form .field-label { gap: 5px; font-size: 8px; }
 .category-detail-form .field-label input { height: 34px; border-radius: 8px; font-size: 9px; }

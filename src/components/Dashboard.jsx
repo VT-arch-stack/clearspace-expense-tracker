@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import SectionHeading from './SectionHeading.jsx';
 import QuickExpenseForm from './QuickExpenseForm.jsx';
 import {
+  categoryBudgetRemaining,
   categoryColor,
   formatDate,
   formatMonth,
@@ -99,9 +100,14 @@ function BudgetPanel({ ledger, stats, onManage }) {
 function CategoryActivityGroup({ category, ledger, month, entries, expanded, onToggle, onSave, onRemove, onRemoveEntry }) {
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(todayISO());
+  const [expenseFormOpen, setExpenseFormOpen] = useState(false);
   const stats = getStats(ledger, month);
   const spent = stats.byCategory[category.name] || 0;
-  const remaining = category.budget - spent;
+  const remaining = categoryBudgetRemaining(ledger, category.name, month);
+
+  useEffect(() => {
+    if (!expanded) setExpenseFormOpen(false);
+  }, [expanded]);
 
   function submit(event) {
     event.preventDefault();
@@ -111,16 +117,28 @@ function CategoryActivityGroup({ category, ledger, month, entries, expanded, onT
     }
   }
 
+  function toggleCategory() {
+    if (expanded) setExpenseFormOpen(false);
+    onToggle();
+  }
+
   return (
     <article className={`activity-category-group ${expanded ? 'activity-category-expanded' : ''}`}>
       <div className="activity-category-heading">
-        <button className="activity-category-toggle" type="button" aria-expanded={expanded} onClick={onToggle}>
+        <button className="activity-category-toggle" type="button" aria-expanded={expanded} onClick={toggleCategory}>
           <span className="recent-icon" style={{ '--category-color': categoryColor(ledger.categories, category.name) }}>{[...category.name][0].toUpperCase()}</span>
           <span className="activity-category-copy">
             <b>{category.name}</b>
-            <small>{category.budget > 0 ? `${formatMoney(category.budget)} budget · ${formatMoney(remaining)} left` : 'No monthly budget set'}</small>
+            <small>{category.budget > 0 ? `${formatMoney(category.budget)} budget` : 'No monthly budget set'}</small>
           </span>
-          <span className="activity-category-spent">{formatMoney(spent)} spent</span>
+          <span className="activity-category-spent">
+            <span>{formatMoney(spent)} spent</span>
+            {remaining !== null && (
+              <small className={remaining < 0 ? 'text-danger' : ''}>
+                {remaining < 0 ? `${formatMoney(Math.abs(remaining))} over budget` : `${formatMoney(remaining)} left`}
+              </small>
+            )}
+          </span>
           <span className="activity-category-chevron" aria-hidden="true">{expanded ? '−' : '+'}</span>
         </button>
         <button className="subtle-remove activity-category-remove" type="button" onClick={() => onRemove(category.name)}>Remove</button>
@@ -139,15 +157,25 @@ function CategoryActivityGroup({ category, ledger, month, entries, expanded, onT
               ))}
             </div>
           ) : <p className="category-transaction-empty">No {category.name} expenses this month yet.</p>}
-          <form className="category-detail-form" onSubmit={submit}>
-            <label className="field-label">Amount
-              <span className="currency-input"><span>₹</span><input aria-label={`${category.name} expense amount`} type="number" min="1" step="1" inputMode="numeric" placeholder="0" value={amount} onChange={(event) => setAmount(event.target.value)} required /></span>
-            </label>
-            <label className="field-label">Date
-              <input aria-label={`${category.name} expense date`} type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
-            </label>
-            <button className="primary-button" type="submit">Add expense <span>+</span></button>
-          </form>
+          <button
+            className="category-form-toggle"
+            type="button"
+            aria-expanded={expenseFormOpen}
+            onClick={() => setExpenseFormOpen((open) => !open)}
+          >
+            Add expense <span aria-hidden="true">{expenseFormOpen ? '⌃' : '⌄'}</span>
+          </button>
+          {expenseFormOpen && (
+            <form className="category-detail-form" onSubmit={submit}>
+              <label className="field-label">Amount
+                <span className="currency-input"><span>₹</span><input aria-label={`${category.name} expense amount`} type="number" min="1" step="1" inputMode="numeric" placeholder="0" value={amount} onChange={(event) => setAmount(event.target.value)} required /></span>
+              </label>
+              <label className="field-label">Date
+                <input aria-label={`${category.name} expense date`} type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
+              </label>
+              <button className="primary-button" type="submit">Add expense <span>+</span></button>
+            </form>
+          )}
         </div>
       )}
     </article>
