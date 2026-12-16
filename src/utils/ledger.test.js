@@ -79,6 +79,34 @@ test('starting in December shows only December salary minus December expenses', 
   assert.equal(december.left, 22000);
 });
 
+test('repair saved duplicate legacy salary without clearing genuine prior-month carry-forward', () => {
+  const previouslyMigrated = normalizeLedger({
+    salary: 0,
+    salaries: { '2026-11': 20000, '2026-12': 20000 },
+    legacySalary: 20000,
+    rolloverStartMonth: '2026-11',
+    categories: [],
+    transactions: [{ id: 'dec-expense', type: 'expense', amount: 16945, category: 'Other', date: '2026-12-10', note: '' }],
+  }, '2026-12');
+
+  assert.equal(previouslyMigrated.rolloverStartMonth, '2026-12');
+  assert.equal(previouslyMigrated.salaries['2026-11'], undefined);
+  assert.equal(getStats(previouslyMigrated, '2026-12').openingBalance, 0);
+  assert.equal(getStats(previouslyMigrated, '2026-12').left, 3055);
+
+  const legitimateCarryForward = normalizeLedger({
+    salary: 0,
+    salaries: { '2026-11': 20000, '2026-12': 20000 },
+    legacySalary: 20000,
+    rolloverStartMonth: '2026-11',
+    categories: [],
+    transactions: [{ id: 'nov-expense', type: 'expense', amount: 5000, category: 'Other', date: '2026-11-10', note: '' }],
+  }, '2026-12');
+
+  assert.equal(legitimateCarryForward.rolloverStartMonth, '2026-11');
+  assert.equal(getStats(legitimateCarryForward, '2026-12').openingBalance, 15000);
+});
+
 test('a recurring-marked January entry stays in January and is not copied into February', () => {
   const ledger = {
     salary: 0,

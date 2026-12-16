@@ -58,19 +58,45 @@ export function normalizeLedger(value, currentMonth = monthKey()) {
   if (!value || typeof value !== 'object') return emptyLedger(currentMonth);
 
   const hasMonthlySalaries = value.salaries && typeof value.salaries === 'object' && !Array.isArray(value.salaries);
-  const legacySalary = Math.max(0, Math.round(Number(
+  let legacySalary = Math.max(0, Math.round(Number(
     value.legacySalary ?? (hasMonthlySalaries ? 0 : value.salary ?? value.sal),
   ) || 0));
-  const salaries = hasMonthlySalaries
+  let salaries = hasMonthlySalaries
     ? Object.fromEntries(Object.entries(value.salaries)
       .filter(([month]) => /^\d{4}-(0[1-9]|1[0-2])$/.test(month))
       .map(([month, amount]) => [month, Math.max(0, Math.round(Number(amount) || 0))]))
     : (legacySalary ? { [currentMonth]: legacySalary } : {});
   const categories = value.categories ?? value.cats;
-  const transactions = value.transactions ?? value.tx;
-  const rolloverStartMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(value.rolloverStartMonth)
+  const rawTransactions = value.transactions ?? value.tx;
+  const transactions = Array.isArray(rawTransactions)
+    ? rawTransactions.map((transaction) => ({
+      id: String(transaction.id),
+      type: (transaction.type ?? transaction.t) === 'income' || transaction.t === 'i' ? 'income' : 'expense',
+      amount: Number(transaction.amount ?? transaction.a) || 0,
+      category: String(transaction.category ?? transaction.c ?? ''),
+      date: String(transaction.date ?? transaction.d ?? ''),
+      note: String(transaction.note ?? transaction.n ?? ''),
+      recurring: Boolean(transaction.recurring ?? transaction.r),
+      source: String(transaction.source ?? transaction.src ?? ''),
+      until: transaction.until ?? transaction.u,
+    })).filter((transaction) => !transaction.source)
+    : [];
+  let rolloverStartMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(value.rolloverStartMonth)
     ? value.rolloverStartMonth
     : currentMonth;
+  const previousMonth = shiftMonth(currentMonth, -1);
+  const hasPersistedMigrationDuplicate = hasMonthlySalaries
+    && legacySalary > 0
+    && rolloverStartMonth === previousMonth
+    && salaries[previousMonth] === legacySalary
+    && salaries[currentMonth] === legacySalary
+    && !transactions.some((transaction) => transaction.date.startsWith(previousMonth));
+  if (hasPersistedMigrationDuplicate) {
+    salaries = { ...salaries };
+    delete salaries[previousMonth];
+    legacySalary = 0;
+    rolloverStartMonth = currentMonth;
+  }
 
   return {
     salary: 0,
@@ -83,19 +109,7 @@ export function normalizeLedger(value, currentMonth = monthKey()) {
         budget: Math.max(0, Math.round(Number(category.budget ?? category.b) || 0)),
       })).filter((category) => category.name)
       : [],
-    transactions: Array.isArray(transactions)
-      ? transactions.map((transaction) => ({
-        id: String(transaction.id),
-        type: (transaction.type ?? transaction.t) === 'income' || transaction.t === 'i' ? 'income' : 'expense',
-        amount: Number(transaction.amount ?? transaction.a) || 0,
-        category: String(transaction.category ?? transaction.c ?? ''),
-        date: String(transaction.date ?? transaction.d ?? ''),
-        note: String(transaction.note ?? transaction.n ?? ''),
-        recurring: Boolean(transaction.recurring ?? transaction.r),
-        source: String(transaction.source ?? transaction.src ?? ''),
-        until: transaction.until ?? transaction.u,
-      })).filter((transaction) => !transaction.source)
-      : [],
+    transactions,
   };
 }
 
